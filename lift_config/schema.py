@@ -281,8 +281,11 @@ class Surface(QuantityModel):
     pwm_min: float
     pwm_max: float
     pwm_trim: float
-    reversed: bool = False
+    reversed: bool = Field(
+        default=False, description="physical: increasing PWM moves toward deflection_min"
+    )
     ap_function: int
+    ap_reversed: bool = Field(default=False, description="ArduPilot SERVOn_REVERSED")
 
     @field_validator("hinge_axis")
     @classmethod
