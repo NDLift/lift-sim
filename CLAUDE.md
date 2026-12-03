@@ -74,3 +74,32 @@ Documentation matters as much as code.
 - Don't edit the ArduPilot fork from this repo. Firmware changes go in a separate PR
   on `NDLift/ardupilot`.
 - Ask before adding a dependency.
+
+## Notes and decisions
+
+Context that is not obvious from the code. Add to it in every PR.
+
+### Config layer (`lift_config/`)
+
+- `units.py`: unit tables and `convert_quantities`. `schema.py`: pydantic models;
+  each `QuantityModel` declares `unit_fields`, and a before-validator turns
+  `<field>_<unit>` keys into SI values. Exactly one unit suffix is allowed per field.
+- `loader.py`: `load_aircraft` resolves aircraft -> motor and battery files and checks
+  cross-references (unknown ids, duplicate servo channels). Errors are collected and
+  raised together as `ConfigError` (one line per problem, with file and field).
+- A literal `TODO` value marks a file as incomplete. Such a file may exist, but an
+  aircraft that references it raises `IncompleteConfigError`.
+- `motors/eV10.yaml` stays all-TODO until we have the CR Flight datasheet. Never fill it
+  from memory or by guessing.
+- Lines tagged `# ESTIMATE` are collected into `LoadedAircraft.estimates` so they can be
+  listed and replaced.
+
+### Repo state
+
+- Work is landing as a stack of small PRs: config -> physics + summary CLI -> SITL
+  bridge -> 3D view -> scenarios -> CI. `pyproject.toml` lists only packages and
+  dependencies that already exist; add new ones in the PR that adds their code.
+- `.github/pull_request_template.md` is written for undergrad CS/CPEG reviewers. Fill
+  in every section; keep the language plain.
+- The `lift-v1` branch of NDLift/ardupilot does not exist yet (only `master`). The JSON
+  protocol was read from `master`'s `libraries/SITL/examples/JSON/`.
