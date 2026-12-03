@@ -160,6 +160,8 @@ Context that is not obvious from the code. Add to it in every PR.
 - Work is landing as a stack of small PRs: config -> physics + summary CLI -> SITL
   bridge -> 3D view -> scenarios -> CI. `pyproject.toml` lists only packages and
   dependencies that already exist; add new ones in the PR that adds their code.
+- CI (`.github/workflows/ci.yml`): ruff, ruff format, mypy, pytest and
+  `python -m lift_config` on Python 3.11 and 3.12. It does not run SITL scenarios.
 - `.github/pull_request_template.md` is written for undergrad CS/CPEG reviewers. Fill
   in every section; keep the language plain.
 - The `lift-v1` branch of NDLift/ardupilot does not exist yet (only `master`). The JSON

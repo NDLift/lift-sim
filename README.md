@@ -168,3 +168,9 @@ Frame conventions are in the docstring of `physics/__init__.py`.
 - Quasi-steady aerodynamics; a simple slipstream model; no ground effect.
 - The 0.9 wing lift factor in hover is an assumption, not a measurement.
 - Motor time limits (thermal) are flagged, not enforced.
+
+## Continuous integration
+
+Every pull request runs `.github/workflows/ci.yml` on Python 3.11 and 3.12: ruff (lint
+and format), mypy, pytest, and `python -m lift_config` over every yaml file in the repo.
+SITL scenarios are not run in CI (they need an ArduPilot build); run them locally.
