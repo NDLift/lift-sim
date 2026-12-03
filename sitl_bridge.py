@@ -39,7 +39,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from lift_config import ConfigError, load_aircraft, load_environment
-from lift_config.loader import default_data_root
+from lift_config.loader import default_environment
 from physics import SimOutput, Simulator
 from physics.log import CsvLogger
 
@@ -119,6 +119,7 @@ class Bridge:
         self.last_frame: int | None = None
         self.frames = 0
         self.missed = 0
+        self.callback_errors = 0
         self.last_output: SimOutput | None = None
         self._sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self._sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -153,7 +154,12 @@ class Bridge:
             self.last_frame = pkt.frame_count
             self.last_output = out
             for cb in self.on_output:
-                cb(out)
+                try:
+                    cb(out)
+                except Exception as exc:  # a logger/viewer bug must not stall SITL
+                    self.callback_errors += 1
+                    if self.callback_errors == 1:
+                        print(f"[bridge] output callback failed: {exc!r}", file=sys.stderr)
         return state_message(out)
 
     def serve_forever(self) -> None:
@@ -203,7 +209,7 @@ class Bridge:
 
 
 def build_simulator(aircraft: Path, environment: Path | None = None) -> Simulator:
-    env_path = environment or default_data_root(aircraft) / "environment" / "default.yaml"
+    env_path = environment or default_environment(aircraft)
     return Simulator(load_aircraft(aircraft), load_environment(env_path))
 
 

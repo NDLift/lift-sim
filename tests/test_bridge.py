@@ -92,3 +92,18 @@ def test_channel_mapping_from_yaml(data_root: Path) -> None:
         assert thrust["m1"] > 30 and thrust["m2"] == thrust["m3"] == thrust["m4"] == 0
     finally:
         bridge.stop()
+
+
+def test_failing_callback_does_not_stop_bridge(data_root: Path) -> None:
+    sim = make_sim(data_root / "aircraft" / "testquad.yaml", data_root)
+
+    def broken(_out: object) -> None:
+        raise ValueError("boom")
+
+    bridge = Bridge(sim, port=0, host="127.0.0.1", on_output=[broken], verbose=False)
+    try:
+        assert bridge.handle(pack_servo_packet(400, 0, tuple([1000] * 16))) is not None
+        assert bridge.handle(pack_servo_packet(400, 1, tuple([1000] * 16))) is not None
+        assert bridge.callback_errors == 2
+    finally:
+        bridge.stop()

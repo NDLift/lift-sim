@@ -149,6 +149,14 @@ def default_data_root(aircraft_path: Path) -> Path:
     return aircraft_path.resolve().parent.parent
 
 
+def default_environment(aircraft_path: Path) -> Path:
+    """environment/default.yaml next to the aircraft's data root, else the repo's."""
+    candidate = default_data_root(aircraft_path) / "environment" / "default.yaml"
+    if candidate.is_file():
+        return candidate
+    return Path(__file__).resolve().parent.parent / "environment" / "default.yaml"
+
+
 def load_motor(path: Path) -> MotorModel:
     return parse_model(path, MotorModel)
 

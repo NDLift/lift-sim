@@ -18,7 +18,7 @@ from lift_config.gen_params import write_parm
 from lift_config.loader import (
     ConfigError,
     IncompleteConfigError,
-    default_data_root,
+    default_environment,
     load_aircraft,
     load_battery,
     load_environment,
@@ -62,9 +62,7 @@ def main(argv: list[str] | None = None) -> int:
         try:
             if kind == "aircraft":
                 loaded = load_aircraft(path)
-                env_path = args.environment or (
-                    default_data_root(path) / "environment" / "default.yaml"
-                )
+                env_path = args.environment or default_environment(path)
                 if not args.quiet:
                     summary = summarize(loaded, load_environment(env_path))
                     print(format_summary(summary, args.list_estimates))
