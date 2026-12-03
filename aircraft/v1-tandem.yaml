@@ -100,7 +100,9 @@ wings:
 # Force = cl_delta * deflection * area * dynamic pressure, along force_direction for a
 # positive deflection, applied at position. Surfaces in prop wash also see the wash's
 # dynamic pressure from wash_motors. pwm_min -> deflection_min, pwm_max -> deflection_max,
-# pwm_trim -> 0 (swapped if reversed).
+# pwm_trim -> 0. reversed: the servo is mounted so that increasing PWM moves the surface
+# toward deflection_min (physical, used by the sim). ap_reversed: ArduPilot's
+# SERVOn_REVERSED (firmware setting, written to the generated params).
 # Number of surfaces and their ArduPilot functions are not final (software team).
 surfaces:
   - id: front_flap_left
@@ -120,6 +122,7 @@ surfaces:
     pwm_trim_us: 1500
     reversed: false
     ap_function: 4                     # ArduPilot Aileron
+    ap_reversed: false
   - id: front_flap_right
     position_in: [-22.0, 8.0, 0.0]     # ESTIMATE - replace with measured (CAD)
     hinge_axis: [0.0, 1.0, 0.0]
@@ -135,8 +138,9 @@ surfaces:
     pwm_min_us: 1000
     pwm_max_us: 2000
     pwm_trim_us: 1500
-    reversed: true
+    reversed: false
     ap_function: 4                     # ArduPilot Aileron
+    ap_reversed: true                  # right side: positive aileron => trailing edge up
   - id: rear_flap_left
     position_in: [-52.0, -8.0, 0.0]    # ESTIMATE - replace with measured (CAD)
     hinge_axis: [0.0, 1.0, 0.0]
@@ -154,6 +158,7 @@ surfaces:
     pwm_trim_us: 1500
     reversed: false
     ap_function: 4                     # ArduPilot Aileron
+    ap_reversed: false
   - id: rear_flap_right
     position_in: [-52.0, 8.0, 0.0]     # ESTIMATE - replace with measured (CAD)
     hinge_axis: [0.0, 1.0, 0.0]
@@ -169,8 +174,9 @@ surfaces:
     pwm_min_us: 1000
     pwm_max_us: 2000
     pwm_trim_us: 1500
-    reversed: true
+    reversed: false
     ap_function: 4                     # ArduPilot Aileron
+    ap_reversed: true                  # right side: positive aileron => trailing edge up
 
 # ------------------------------------------------------------------------------ drag
 drag:
