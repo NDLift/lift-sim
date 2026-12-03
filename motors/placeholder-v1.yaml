@@ -1,0 +1,42 @@
+# Generic placeholder motor + propeller for Version 1, NOT a real product.
+# Exists only so the sim can fly before the eV10 datasheet arrives. Every number here is
+# an estimate shaped like a typical large heavy-lift motor (12S, ~28 in prop), sized so the
+# 75 lb v1 takeoff weight hovers at roughly 60-75 % throttle on two motors.
+# Replace this file's use in aircraft/*.yaml with a real motor as soon as data exists.
+
+name: placeholder-v1
+description: Generic 12S heavy-lift motor with 28 in propeller (placeholder)
+
+mass_kg: 1.0                      # ESTIMATE - replace with measured (scale)
+prop_diameter_in: 28              # ESTIMATE - replace with measured (prop choice not final)
+reaction_torque_Nm_per_N: 0.045   # ESTIMATE - replace with measured (torque cell); ~ (Cp/Ct) * D / (2 pi)
+spinup_time_constant_s: 0.10      # ESTIMATE - replace with measured (step test)
+
+# Thrust / current / power vs throttle at several supply voltages.
+# Shape: thrust ~ throttle^1.7, current ~ throttle^2.7, both scaled by (V / 44.4)^2.
+tables:
+  - voltage_V: 40.0               # 12S at ~3.33 V/cell (sagged)
+    source: ESTIMATE - replace with measured (thrust stand)
+    throttle_frac: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+    thrust_kgf:    [0.0, 0.5, 1.61, 3.21, 5.23, 7.64, 10.42, 13.54, 17.0, 20.76, 24.84]   # ESTIMATE - replace with measured
+    current_A:     [0.0, 0.2, 1.3, 3.8, 8.2, 15.0, 24.5, 37.2, 53.3, 73.3, 97.4]          # ESTIMATE - replace with measured
+    power_W:       [0, 8, 52, 152, 328, 600, 980, 1488, 2132, 2932, 3896]                  # ESTIMATE - replace with measured
+  - voltage_V: 44.4               # 12S nominal (3.7 V/cell)
+    source: ESTIMATE - replace with measured (thrust stand)
+    throttle_frac: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+    thrust_kgf:    [0.0, 0.61, 1.98, 3.95, 6.45, 9.42, 12.84, 16.69, 20.94, 25.58, 30.6]  # ESTIMATE - replace with measured
+    current_A:     [0.0, 0.2, 1.6, 4.6, 10.1, 18.5, 30.2, 45.8, 65.7, 90.3, 120.0]       # ESTIMATE - replace with measured
+    power_W:       [0, 9, 71, 204, 448, 821, 1341, 2034, 2917, 4009, 5328]                 # ESTIMATE - replace with measured
+  - voltage_V: 50.4               # 12S full (4.2 V/cell)
+    source: ESTIMATE - replace with measured (thrust stand)
+    throttle_frac: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+    thrust_kgf:    [0.0, 0.79, 2.56, 5.09, 8.3, 12.14, 16.55, 21.5, 26.98, 32.96, 39.43]  # ESTIMATE - replace with measured
+    current_A:     [0.0, 0.3, 2.0, 6.0, 13.0, 23.8, 38.9, 59.0, 84.6, 116.3, 154.6]      # ESTIMATE - replace with measured
+    power_W:       [0, 15, 101, 302, 655, 1200, 1961, 2974, 4264, 5862, 7792]              # ESTIMATE - replace with measured
+
+# Maximum continuous time at or above a thrust level. The sim flags, but does not cut,
+# a motor that exceeds these.
+time_limits:
+  - thrust_kgf: 25.0
+    max_duration_s: 30            # ESTIMATE - replace with measured (thermal test)
+    source: ESTIMATE - replace with measured (thermal test)

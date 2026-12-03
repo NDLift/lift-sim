@@ -1,0 +1,7 @@
+# Site and simulation settings shared by all aircraft.
+
+gravity_m_per_s2: 9.80665                  # source: standard gravity (CGPM 1901)
+air_density_kg_per_m3: 1.225               # source: ISA sea level; ESTIMATE - replace with measured for the test site
+timestep_s: 0.001                          # physics step (1 kHz); the bridge sub-steps SITL frames at this rate
+wind_ned_m_per_s: [0.0, 0.0, 0.0]          # steady wind, NED (velocity the air moves towards)
+friction_regularisation_speed_m_per_s: 0.05   # numerical: below this slip speed ground friction ramps linearly

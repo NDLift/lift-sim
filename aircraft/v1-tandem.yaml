@@ -1,0 +1,209 @@
+# NDLift Version 1 - tandem fixed wing, deflected-slipstream VTOL.
+#
+# OWNERS: Mechanical (geometry, mass, inertia, contacts), Electrical (motors, battery,
+# servo channels). Software reads this file; never copy its numbers into code.
+#
+# Conventions
+#   - Body frame FRD: x forward, y right, z down. Origin (datum) = nose tip on the
+#     fuselage centreline (CAD origin). All positions are measured from that datum.
+#   - Every quantity key ends in its unit: _in, _lb, _kg, _deg, _us, ... (see README).
+#   - Mark guesses "# ESTIMATE - replace with measured"; name the source of everything else
+#     (datasheet, test, CAD).
+#
+# Check this file after editing:   python -m lift_config aircraft/v1-tandem.yaml
+
+name: v1-tandem
+description: >
+  Version 1 (~15 lb empty, ~75 lb takeoff). Two centreline motors tilted 45 deg, each ahead
+  of a wing; the wings turn the prop wash downward in hover.
+reference: nose tip on fuselage centreline, FRD axes (CAD origin)
+
+mass:
+  empty_lb: 15.0                       # ESTIMATE - replace with measured (scale); includes battery and motors
+  empty_cg_in: [-31.0, 0.0, 1.0]       # ESTIMATE - replace with measured (CAD / balance test)
+  # About the empty CG, body axes. Products of inertia allowed (symmetric matrix).
+  empty_inertia_kg_m2:                 # ESTIMATE - replace with measured (CAD)
+    - [0.60, 0.0, 0.0]
+    - [0.0, 1.20, 0.0]
+    - [0.0, 0.0, 1.70]
+  payload:
+    mass_lb: 60.0                      # source: requirement (75 lb takeoff - 15 lb empty)
+    cg_in: [-31.0, 0.0, 6.0]           # ESTIMATE - replace with measured (payload bay CAD)
+
+imu_position_in: [-31.0, 0.0, 0.0]     # ESTIMATE - replace with measured (CAD, flight controller mount)
+battery: placeholder-12s               # file in batteries/
+avionics_current_A: 2.0                # ESTIMATE - replace with measured (bench current draw)
+
+# ---------------------------------------------------------------------------- motors
+# thrust_direction: body unit vector of the thrust force (normalised on load).
+#   45 deg forward tilt => [cos 45, 0, -sin 45] = [0.7071, 0, -0.7071].
+# spin: prop rotation seen from the side the thrust points towards (looking back at the
+#   prop face). Sets the sign of the reaction torque.
+# wash_wing: id of the wing this prop blows over (its thrust is turned by that wing).
+motors:
+  - id: front
+    model: placeholder-v1              # file in motors/ (switch to eV10 once its datasheet is filled in)
+    position_in: [-4.0, 0.0, -6.0]     # ESTIMATE - replace with measured (CAD)
+    thrust_direction: [0.7071, 0.0, -0.7071]   # ESTIMATE - replace with measured (CAD, tilt not final)
+    spin: cw                           # source: design intent (opposite to rear)
+    servo_channel: 5                   # source: Electrical wiring plan (TBD)
+    pwm_min_us: 1000                   # source: ESC calibration range
+    pwm_max_us: 2000                   # source: ESC calibration range
+    ap_function: 33                    # ArduPilot Motor1
+    wash_wing: front_wing
+  - id: rear
+    model: placeholder-v1
+    position_in: [-34.0, 0.0, -6.0]    # ESTIMATE - replace with measured (CAD)
+    thrust_direction: [0.7071, 0.0, -0.7071]   # ESTIMATE - replace with measured (CAD, tilt not final)
+    spin: ccw                          # source: design intent (opposite to front)
+    servo_channel: 6                   # source: Electrical wiring plan (TBD)
+    pwm_min_us: 1000
+    pwm_max_us: 2000
+    ap_function: 34                    # ArduPilot Motor2
+    wash_wing: rear_wing
+
+# ----------------------------------------------------------------------------- wings
+# wing_lift_factor: fraction of the prop thrust that this wing turns into force along
+#   hover_force_direction in hover (the "turning efficiency"). The sim never lets the wing
+#   add force beyond the thrust in hover. 0.9 is an assumption; the rig test replaces it.
+wings:
+  - id: front_wing
+    position_in: [-16.0, 0.0, 0.0]     # ESTIMATE - replace with measured (CAD, quarter chord)
+    area_in2: 480                      # ESTIMATE - replace with measured (CAD)
+    span_in: 48                        # ESTIMATE - replace with measured (CAD)
+    chord_in: 10                       # ESTIMATE - replace with measured (CAD)
+    incidence_deg: 2.0                 # ESTIMATE - replace with measured (CAD)
+    cl0: 0.3                           # ESTIMATE - replace with measured (airfoil polar)
+    cl_alpha_per_rad: 5.0              # ESTIMATE - replace with measured (airfoil polar, finite AR)
+    cl_max: 1.4                        # ESTIMATE - replace with measured (airfoil polar)
+    cd0: 0.02                          # ESTIMATE - replace with measured (airfoil polar)
+    cd_90: 1.2                         # ESTIMATE - replace with measured (flat-plate value)
+    oswald_efficiency: 0.8             # ESTIMATE - replace with measured
+    wing_lift_factor: 0.9              # ESTIMATE - replace with measured (rig test pending)
+    hover_force_direction: [0.0, 0.0, -1.0]   # ESTIMATE - replace with measured (rig test)
+  - id: rear_wing
+    position_in: [-46.0, 0.0, 0.0]     # ESTIMATE - replace with measured (CAD, quarter chord)
+    area_in2: 480                      # ESTIMATE - replace with measured (CAD)
+    span_in: 48                        # ESTIMATE - replace with measured (CAD)
+    chord_in: 10                       # ESTIMATE - replace with measured (CAD)
+    incidence_deg: 2.0                 # ESTIMATE - replace with measured (CAD)
+    cl0: 0.3                           # ESTIMATE - replace with measured (airfoil polar)
+    cl_alpha_per_rad: 5.0              # ESTIMATE - replace with measured (airfoil polar, finite AR)
+    cl_max: 1.4                        # ESTIMATE - replace with measured (airfoil polar)
+    cd0: 0.02                          # ESTIMATE - replace with measured (airfoil polar)
+    cd_90: 1.2                         # ESTIMATE - replace with measured (flat-plate value)
+    oswald_efficiency: 0.8             # ESTIMATE - replace with measured
+    wing_lift_factor: 0.9              # ESTIMATE - replace with measured (rig test pending)
+    hover_force_direction: [0.0, 0.0, -1.0]   # ESTIMATE - replace with measured (rig test)
+
+# -------------------------------------------------------------------- control surfaces
+# Force = cl_delta * deflection * area * dynamic pressure, along force_direction for a
+# positive deflection, applied at position. Surfaces in prop wash also see the wash's
+# dynamic pressure from wash_motors. pwm_min -> deflection_min, pwm_max -> deflection_max,
+# pwm_trim -> 0 (swapped if reversed).
+# Number of surfaces and their ArduPilot functions are not final (software team).
+surfaces:
+  - id: front_flap_left
+    position_in: [-22.0, -8.0, 0.0]    # ESTIMATE - replace with measured (CAD)
+    hinge_axis: [0.0, 1.0, 0.0]
+    force_direction: [0.0, 0.0, -1.0]  # trailing edge down => force up
+    area_in2: 60                       # ESTIMATE - replace with measured (CAD)
+    cl_delta_per_rad: 3.0              # ESTIMATE - replace with measured (wind tunnel / rig)
+    deflection_min_deg: -25            # ESTIMATE - replace with measured (CAD stops)
+    deflection_max_deg: 25             # ESTIMATE - replace with measured (CAD stops)
+    max_rate_deg_per_s: 300            # ESTIMATE - replace with measured (servo datasheet)
+    in_prop_wash: true
+    wash_motors: [front]
+    servo_channel: 1                   # source: Electrical wiring plan (TBD)
+    pwm_min_us: 1000
+    pwm_max_us: 2000
+    pwm_trim_us: 1500
+    reversed: false
+    ap_function: 4                     # ArduPilot Aileron
+  - id: front_flap_right
+    position_in: [-22.0, 8.0, 0.0]     # ESTIMATE - replace with measured (CAD)
+    hinge_axis: [0.0, 1.0, 0.0]
+    force_direction: [0.0, 0.0, -1.0]
+    area_in2: 60                       # ESTIMATE - replace with measured (CAD)
+    cl_delta_per_rad: 3.0              # ESTIMATE - replace with measured (wind tunnel / rig)
+    deflection_min_deg: -25            # ESTIMATE - replace with measured (CAD stops)
+    deflection_max_deg: 25             # ESTIMATE - replace with measured (CAD stops)
+    max_rate_deg_per_s: 300            # ESTIMATE - replace with measured (servo datasheet)
+    in_prop_wash: true
+    wash_motors: [front]
+    servo_channel: 2
+    pwm_min_us: 1000
+    pwm_max_us: 2000
+    pwm_trim_us: 1500
+    reversed: true
+    ap_function: 4                     # ArduPilot Aileron
+  - id: rear_flap_left
+    position_in: [-52.0, -8.0, 0.0]    # ESTIMATE - replace with measured (CAD)
+    hinge_axis: [0.0, 1.0, 0.0]
+    force_direction: [0.0, 0.0, -1.0]
+    area_in2: 60                       # ESTIMATE - replace with measured (CAD)
+    cl_delta_per_rad: 3.0              # ESTIMATE - replace with measured (wind tunnel / rig)
+    deflection_min_deg: -25            # ESTIMATE - replace with measured (CAD stops)
+    deflection_max_deg: 25             # ESTIMATE - replace with measured (CAD stops)
+    max_rate_deg_per_s: 300            # ESTIMATE - replace with measured (servo datasheet)
+    in_prop_wash: true
+    wash_motors: [rear]
+    servo_channel: 3
+    pwm_min_us: 1000
+    pwm_max_us: 2000
+    pwm_trim_us: 1500
+    reversed: false
+    ap_function: 4                     # ArduPilot Aileron
+  - id: rear_flap_right
+    position_in: [-52.0, 8.0, 0.0]     # ESTIMATE - replace with measured (CAD)
+    hinge_axis: [0.0, 1.0, 0.0]
+    force_direction: [0.0, 0.0, -1.0]
+    area_in2: 60                       # ESTIMATE - replace with measured (CAD)
+    cl_delta_per_rad: 3.0              # ESTIMATE - replace with measured (wind tunnel / rig)
+    deflection_min_deg: -25            # ESTIMATE - replace with measured (CAD stops)
+    deflection_max_deg: 25             # ESTIMATE - replace with measured (CAD stops)
+    max_rate_deg_per_s: 300            # ESTIMATE - replace with measured (servo datasheet)
+    in_prop_wash: true
+    wash_motors: [rear]
+    servo_channel: 4
+    pwm_min_us: 1000
+    pwm_max_us: 2000
+    pwm_trim_us: 1500
+    reversed: true
+    ap_function: 4                     # ArduPilot Aileron
+
+# ------------------------------------------------------------------------------ drag
+drag:
+  cda_m2: [0.05, 0.08, 0.05]           # ESTIMATE - replace with measured (fuselage only; wings modelled separately)
+  rotational_damping_N_m_s_per_rad: [0.5, 0.8, 0.5]   # ESTIMATE - replace with measured (flight data)
+
+# ------------------------------------------------------------------------ ground contact
+ground_contacts:
+  - {id: front_left,  position_in: [-4.0, -10.0, 8.0],  stiffness_N_per_m: 20000, damping_N_s_per_m: 600, friction: 0.6}   # ESTIMATE - replace with measured (CAD skids, drop test)
+  - {id: front_right, position_in: [-4.0, 10.0, 8.0],   stiffness_N_per_m: 20000, damping_N_s_per_m: 600, friction: 0.6}   # ESTIMATE - replace with measured
+  - {id: rear_left,   position_in: [-56.0, -10.0, 8.0], stiffness_N_per_m: 20000, damping_N_s_per_m: 600, friction: 0.6}   # ESTIMATE - replace with measured
+  - {id: rear_right,  position_in: [-56.0, 10.0, 8.0],  stiffness_N_per_m: 20000, damping_N_s_per_m: 600, friction: 0.6}   # ESTIMATE - replace with measured
+
+# ----------------------------------------------------------------------- payload release
+# The payload drops (mass -> 0) the first time this channel goes above release_above.
+payload_release:
+  servo_channel: 9                     # source: Electrical wiring plan (TBD)
+  release_above_us: 1700
+  pwm_min_us: 1000
+  pwm_max_us: 2000
+  ap_function: 28                      # ArduPilot Gripper
+
+# ---------------------------------------------------------------------------- visual
+# Wings, surfaces and motors are drawn from the entries above. Add boxes for other parts,
+# or set stl_path (relative to this file) to draw the CAD export instead.
+visual:
+  stl_path: null
+  boxes:
+    - {id: fuselage, position_in: [-30.0, 0.0, 2.0], size_in: [60.0, 5.0, 5.0], color: "#bbbbbb"}
+
+# ---------------------------------------------------------------- ArduPilot airframe params
+# Written into build/<name>.parm by run_sitl.sh together with the SERVOn_* mapping above.
+# Frame class/type and tuning for this airframe are the software team's call: put those in
+# params/v1-tandem-tuning.parm.
+ardupilot_params:
+  Q_ENABLE: 1
