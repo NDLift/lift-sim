@@ -1,0 +1,44 @@
+# Reference quad X for end-to-end SITL checks (tests only, not an NDLift design).
+# ArduPlane's stock quadplane code (Q_FRAME_CLASS 1, X) can fly it, so a stable hover here
+# shows the bridge, frames and motor order are right, independently of v1's tuning.
+# Motor order and spin follow ArduPilot's quad X: 1 front-right CCW, 2 rear-left CCW,
+# 3 front-left CW, 4 rear-right CW.
+name: sitl-quadx
+reference: CG
+mass:
+  empty_kg: 2.0
+  empty_cg_m: [0.0, 0.0, 0.0]
+  empty_inertia_kg_m2:
+    - [0.03, 0.0, 0.0]
+    - [0.0, 0.03, 0.0]
+    - [0.0, 0.0, 0.05]
+  payload:
+    mass_kg: 0.5
+    cg_m: [0.0, 0.0, 0.05]
+imu_position_m: [0.0, 0.0, 0.0]
+battery: sitl-5s
+avionics_current_A: 0.5
+motors:
+  - {id: m1, model: sitl-quad, position_m: [0.18, 0.18, 0.0], thrust_direction: [0, 0, -1], spin: ccw, servo_channel: 5, pwm_min_us: 1000, pwm_max_us: 2000, ap_function: 33}
+  - {id: m2, model: sitl-quad, position_m: [-0.18, -0.18, 0.0], thrust_direction: [0, 0, -1], spin: ccw, servo_channel: 6, pwm_min_us: 1000, pwm_max_us: 2000, ap_function: 34}
+  - {id: m3, model: sitl-quad, position_m: [0.18, -0.18, 0.0], thrust_direction: [0, 0, -1], spin: cw, servo_channel: 7, pwm_min_us: 1000, pwm_max_us: 2000, ap_function: 35}
+  - {id: m4, model: sitl-quad, position_m: [-0.18, 0.18, 0.0], thrust_direction: [0, 0, -1], spin: cw, servo_channel: 8, pwm_min_us: 1000, pwm_max_us: 2000, ap_function: 36}
+drag:
+  cda_m2: [0.02, 0.02, 0.04]
+  rotational_damping_N_m_s_per_rad: [0.01, 0.01, 0.01]
+ground_contacts:
+  - {id: a, position_m: [0.15, 0.15, 0.1], stiffness_N_per_m: 3000, damping_N_s_per_m: 80, friction: 0.5}
+  - {id: b, position_m: [0.15, -0.15, 0.1], stiffness_N_per_m: 3000, damping_N_s_per_m: 80, friction: 0.5}
+  - {id: c, position_m: [-0.15, 0.15, 0.1], stiffness_N_per_m: 3000, damping_N_s_per_m: 80, friction: 0.5}
+  - {id: d, position_m: [-0.15, -0.15, 0.1], stiffness_N_per_m: 3000, damping_N_s_per_m: 80, friction: 0.5}
+payload_release:
+  servo_channel: 9
+  release_above_us: 1700
+  pwm_min_us: 1000
+  pwm_max_us: 2000
+  ap_function: 28
+ardupilot_params:
+  Q_ENABLE: 1
+  Q_FRAME_CLASS: 1
+  Q_FRAME_TYPE: 1
+  Q_ASSIST_SPEED: -1     # no wing: -1 disables assist; 0 fails pre-arm (ArduPlane/quadplane.cpp)

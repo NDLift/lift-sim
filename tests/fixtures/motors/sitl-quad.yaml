@@ -1,0 +1,12 @@
+# Synthetic small quad motor for the SITL reference quad (tests only, not real data).
+name: sitl-quad
+mass_kg: 0.08
+prop_diameter_in: 10
+reaction_torque_Nm_per_N: 0.016
+spinup_time_constant_s: 0.03
+tables:
+  - voltage_V: 20.0
+    source: synthetic
+    throttle_frac: [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
+    thrust_N: [0.0, 0.8, 3.2, 7.2, 12.8, 20.0]
+    current_A: [0.0, 0.4, 2.1, 5.9, 12.0, 20.6]
