@@ -1,0 +1,8 @@
+# Control configuration and tuning for v1-tandem (software team owns this file).
+# Loaded after the generated actuator mapping, so values here win.
+#
+# Still to decide for this airframe (not set yet, on purpose):
+#   - Q_FRAME_CLASS / Q_FRAME_TYPE (or a custom frame in NDLift/ardupilot) for two
+#     centreline tilted motors plus wing surfaces in the prop wash
+#   - Q_A_* / Q_P_* attitude and position gains, Q_M_* motor limits
+#   - how roll/yaw are produced in hover (surfaces in wash, differential reaction torque)

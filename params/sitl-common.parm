@@ -1,0 +1,48 @@
+# SITL settings shared by every aircraft (software team owns this file).
+# `sim_vehicle.py -f JSON` loads no vehicle defaults, so the SITL essentials that
+# Tools/autotest/models/plane.parm in the ArduPilot tree normally provides are repeated
+# here (source: that file). Airframe mapping is generated from the aircraft yaml; tuning
+# goes in params/<aircraft>-tuning.parm.
+
+# Sensors fed by the JSON backend
+BATT_MONITOR     4      # analog voltage+current: SITL fills it from the JSON battery field
+ARSPD_TYPE       100    # SITL airspeed, from the JSON airspeed field
+ARSPD_USE        1
+
+# Accelerometer "calibration" so pre-arm checks pass (values from models/plane.parm)
+INS_ACCOFFS_X    0.001
+INS_ACCOFFS_Y    0.001
+INS_ACCOFFS_Z    0.001
+INS_ACCSCAL_X    1.001
+INS_ACCSCAL_Y    1.001
+INS_ACCSCAL_Z    1.001
+INS_ACC2OFFS_X   0.001
+INS_ACC2OFFS_Y   0.001
+INS_ACC2OFFS_Z   0.001
+INS_ACC2SCAL_X   1.001
+INS_ACC2SCAL_Y   1.001
+INS_ACC2SCAL_Z   1.001
+INS_GYR_CAL      0
+
+# SITL RC input spans 1000-2000 us
+RC1_MIN 1000
+RC1_MAX 2000
+RC1_TRIM 1500
+RC2_MIN 1000
+RC2_MAX 2000
+RC2_TRIM 1500
+RC3_MIN 1000
+RC3_MAX 2000
+RC3_TRIM 1000
+RC4_MIN 1000
+RC4_MAX 2000
+RC4_TRIM 1500
+
+# Flight modes on RC8: QSTABILIZE(17) QHOVER(18) QLOITER(19) QLAND(20) MANUAL(0) FBWA(5)
+FLTMODE_CH 8
+FLTMODE1   17
+FLTMODE2   18
+FLTMODE3   19
+FLTMODE4   20
+FLTMODE5   0
+FLTMODE6   5
