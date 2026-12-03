@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lift-sim"
+version = "0.1.0"
+description = "Data-driven 6-DOF physics simulation of the NDLift VTOL for ArduPilot JSON SITL"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "pydantic>=2.5",
+    "pyyaml>=6.0",
+    "pymavlink>=2.4.40",
+]
+
+[project.optional-dependencies]
+viz = ["meshcat>=0.3"]
+dev = ["pytest>=8", "ruff>=0.5", "mypy>=1.10", "types-PyYAML"]
+
+[tool.setuptools]
+packages = ["lift_config", "physics", "viz", "scenarios"]
+py-modules = ["sitl_bridge"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF"]
+ignore = ["N802", "N803", "N806", "RUF001", "RUF002", "RUF003"]
+
+[tool.mypy]
+python_version = "3.11"
+strict_optional = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+ignore_missing_imports = true
+plugins = ["pydantic.mypy"]
+files = ["lift_config", "physics", "viz", "scenarios", "sitl_bridge.py"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
