@@ -118,6 +118,14 @@ Context that is not obvious from the code. Add to it in every PR.
 - Hot loop: `physics/frames.py` has its own `cross`, because `np.cross` dominated runtime
   on 3-vectors.
 
+### 3D view (`viz/`)
+
+- `viz/geometry.py` holds pure transforms (tested without meshcat); `meshcat_view.py`
+  draws. Meshcat is an optional extra (`.[viz]`), so nothing else may import `viz` at
+  module level.
+- Colours, sizes and update rate in `meshcat_view.py` are display choices, not aircraft
+  data, so they may live in code.
+
 ### Repo state
 
 - Work is landing as a stack of small PRs: config -> physics + summary CLI -> SITL

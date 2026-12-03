@@ -9,8 +9,8 @@ yaml files** that Mechanical and Electrical edit. The Python code holds no aircr
 motor or battery numbers.
 
 > Status: being built in small PRs. So far: the **configuration layer** (yaml files,
-> schema, unit conversion, validation) and the **physics model**. The SITL bridge, the 3D
-> view and flight scenarios come in later PRs.
+> schema, unit conversion, validation) the **physics model** and a **3D view**. The SITL bridge
+> and flight scenarios come in later PRs.
 
 ## Setup (Ubuntu or WSL2)
 
@@ -86,6 +86,14 @@ It prints mass, centre of gravity, thrust-to-weight at full load and with a sagg
 battery, and the throttle needed to hover. It exits with an error (and the file and field)
 if anything is wrong. With `--params build/v1-tandem.parm` it also writes the ArduPilot
 servo mapping for the aircraft.
+
+## 3D view (optional)
+
+`viz/` draws the aircraft in a browser with [Meshcat](https://github.com/meshcat-dev/meshcat-python):
+wings, control surfaces and motors come straight from the aircraft yaml (or a CAD export
+if `visual.stl_path` is set). Each motor gets a red arrow whose length shows its thrust,
+and surfaces rotate as they deflect. Install it with `pip install -e ".[viz,dev]"`. The
+SITL bridge (next PR) opens it with `--viz`.
 
 ## Physics model (short version)
 
