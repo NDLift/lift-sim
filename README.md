@@ -9,8 +9,8 @@ yaml files** that Mechanical and Electrical edit. The Python code holds no aircr
 motor or battery numbers.
 
 > Status: being built in small PRs. So far: the **configuration layer** (yaml files,
-> schema, unit conversion, validation) the **physics model** and a **3D view**. The SITL bridge
-> and flight scenarios come in later PRs.
+> schema, unit conversion, validation) the **physics model**, a **3D view** and the
+> **ArduPilot SITL bridge**. Flight scenarios come in a later PR.
 
 ## Setup (Ubuntu or WSL2)
 
@@ -92,8 +92,40 @@ servo mapping for the aircraft.
 `viz/` draws the aircraft in a browser with [Meshcat](https://github.com/meshcat-dev/meshcat-python):
 wings, control surfaces and motors come straight from the aircraft yaml (or a CAD export
 if `visual.stl_path` is set). Each motor gets a red arrow whose length shows its thrust,
-and surfaces rotate as they deflect. Install it with `pip install -e ".[viz,dev]"`. The
-SITL bridge (next PR) opens it with `--viz`.
+and surfaces rotate as they deflect. Install it with `pip install -e ".[viz,dev]"`. Start
+the bridge with `--viz` (or `SIM_VIZ=1 scripts/run_sitl.sh ...`) and open the printed URL.
+
+## Fly it with ArduPilot SITL
+
+SITL ("software in the loop") is ArduPilot's real flight code compiled for a PC. With
+`-f JSON` it sends motor and servo outputs over UDP to our `sitl_bridge.py`, which steps
+the physics and answers with the simulated IMU, position and battery.
+
+```
+ArduPlane SITL --(servo PWM, UDP 9002)--> sitl_bridge.py --> physics
+              <--(JSON: gyro, accel, position, attitude, battery)--
+```
+
+One-time setup: build ArduPlane SITL in the fork (`../ardupilot`, or set `ARDUPILOT_HOME`).
+Follow ArduPilot's "Setting up the Build Environment (Linux/Ubuntu)" guide, then:
+
+```bash
+cd ../ardupilot
+./waf configure --board sitl && ./waf plane
+```
+
+Run:
+
+```bash
+scripts/run_sitl.sh aircraft/v1-tandem.yaml
+# options: SIM_VIZ=1 (3D view)  SIM_CSV=logs/run.csv  SIM_CONSOLE=0  KEEP_EEPROM=1
+```
+
+The script validates the aircraft, writes `build/<aircraft>.parm` (servo mapping from the
+yaml), starts the bridge and then `sim_vehicle.py -v ArduPlane -f JSON` with
+`params/sitl-common.parm`, the generated file and `params/<aircraft>-tuning.parm`.
+The tuning file belongs to the software team; for v1 it is still empty (no frame class
+or gains chosen yet), so v1 will not fly well until it is filled in.
 
 ## Physics model (short version)
 
