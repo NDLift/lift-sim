@@ -14,6 +14,7 @@ from lift_config.loader import ConfigError, LoadedAircraft
 
 _CHANNELS_16 = 16
 _CHANNELS_32 = 32
+_AP_FUNCTION_GRIPPER = 28  # SRV_Channel::k_gripper
 
 
 def generate_params(loaded: LoadedAircraft) -> dict[str, float]:
@@ -36,6 +37,17 @@ def generate_params(loaded: LoadedAircraft) -> dict[str, float]:
     if ac.payload_release is not None:
         r = ac.payload_release
         servo(r.servo_channel, r.ap_function, r.pwm_min, r.pwm_max, r.pwm_min, False)
+        if r.ap_function == _AP_FUNCTION_GRIPPER:
+            # Servo gripper: grab = pwm_min, release = pwm_max (above release_above).
+            params.update(
+                {
+                    "GRIP_ENABLE": 1,
+                    "GRIP_TYPE": 1,
+                    "GRIP_GRAB": r.pwm_min,
+                    "GRIP_NEUTRAL": r.pwm_min,
+                    "GRIP_RELEASE": r.pwm_max,
+                }
+            )
 
     n_channels = _CHANNELS_32 if max(used) > _CHANNELS_16 else _CHANNELS_16
     if n_channels == _CHANNELS_32:
