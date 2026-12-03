@@ -1,0 +1,5 @@
+gravity_m_per_s2: 10.0
+air_density_kg_per_m3: 1.2
+timestep_s: 0.001
+wind_ned_m_per_s: [0.0, 0.0, 0.0]
+friction_regularisation_speed_m_per_s: 0.05
