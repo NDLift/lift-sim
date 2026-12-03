@@ -11,6 +11,7 @@ dependencies = [
     "numpy>=1.26",
     "pydantic>=2.5",
     "pyyaml>=6.0",
+    "pymavlink>=2.4.40",
 ]
 
 [project.optional-dependencies]
@@ -18,7 +19,7 @@ viz = ["meshcat>=0.3"]
 dev = ["pytest>=8", "ruff>=0.5", "mypy>=1.10", "types-PyYAML"]
 
 [tool.setuptools]
-packages = ["lift_config", "physics", "viz"]
+packages = ["lift_config", "physics", "viz", "scenarios"]
 py-modules = ["sitl_bridge"]
 
 [tool.ruff]
@@ -36,7 +37,7 @@ warn_unused_ignores = true
 disallow_untyped_defs = true
 ignore_missing_imports = true
 plugins = ["pydantic.mypy"]
-files = ["lift_config", "physics", "viz", "sitl_bridge.py"]
+files = ["lift_config", "physics", "viz", "scenarios", "sitl_bridge.py"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
