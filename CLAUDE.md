@@ -94,6 +94,30 @@ Context that is not obvious from the code. Add to it in every PR.
 - Lines tagged `# ESTIMATE` are collected into `LoadedAircraft.estimates` so they can be
   listed and replaced.
 
+- `loader.py` uses a strict yaml loader that rejects duplicate keys (plain PyYAML keeps
+  the last one silently, which hid a real bug once).
+- Surfaces have two flags: `reversed` is physical (the sim flips the deflection) and
+  `ap_reversed` is firmware (`SERVOn_REVERSED` in the generated params). Keep them
+  separate so a side is never flipped twice.
+- `summary.py` + `python -m lift_config [files]`: validates config and prints mass, CG,
+  thrust-to-weight and hover point. `gen_params.py` writes `SERVOn_*` params from the
+  yaml (`--params`).
+
+### Physics (`physics/`)
+
+- Frame conventions are documented once, in `physics/__init__.py` (NED world, FRD body,
+  quaternion `[w, x, y, z]` body->NED, specific force for the IMU). Read it first.
+- RK4 at a fixed 1 ms step. Motor and aero forces are held constant over a step; ground
+  contact and rotational damping are evaluated inside each RK stage.
+- Prop wash over the wing (`aero.py`): in hover the wing turns at most
+  `wing_lift_factor` (0.9, ESTIMATE) of the thrust. The total force from a motor + its
+  wing never exceeds the thrust. Tests assert this; don't change the model to add lift.
+- Motor tables interpolate bilinearly in (throttle, voltage); spin-up lag uses the exact
+  first-order step `1 - exp(-dt/tau)`. Battery voltage = OCV(SoC) - I*R with the
+  previous step's current.
+- Hot loop: `physics/frames.py` has its own `cross`, because `np.cross` dominated runtime
+  on 3-vectors.
+
 ### Repo state
 
 - Work is landing as a stack of small PRs: config -> physics + summary CLI -> SITL

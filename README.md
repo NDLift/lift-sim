@@ -8,8 +8,8 @@ The design is still changing, so **every number that describes the aircraft live
 yaml files** that Mechanical and Electrical edit. The Python code holds no aircraft,
 motor or battery numbers.
 
-> Status: being built in small PRs. This one adds the **configuration layer**: yaml
-> files, their schema, unit conversion and validation. Physics, the SITL bridge, the 3D
+> Status: being built in small PRs. So far: the **configuration layer** (yaml files,
+> schema, unit conversion, validation) and the **physics model**. The SITL bridge, the 3D
 > view and flight scenarios come in later PRs.
 
 ## Setup (Ubuntu or WSL2)
@@ -71,3 +71,38 @@ is SI (kg, m, s, N, rad).
 - **Body frame, FRD:** x forward, y right, z down. Positions are measured from the
   datum named in the aircraft file (the CAD origin).
 - **World frame, NED:** x north, y east, z down (so altitude is `-z`).
+
+## Check an aircraft file
+
+After editing any yaml, run:
+
+```bash
+python -m lift_config aircraft/v1-tandem.yaml      # one aircraft
+python -m lift_config                              # every file in the repo
+python -m lift_config aircraft/v1-tandem.yaml --list-estimates
+```
+
+It prints mass, centre of gravity, thrust-to-weight at full load and with a sagging
+battery, and the throttle needed to hover. It exits with an error (and the file and field)
+if anything is wrong. With `--params build/v1-tandem.parm` it also writes the ArduPilot
+servo mapping for the aircraft.
+
+## Physics model (short version)
+
+- 6 degrees of freedom: position and attitude, integrated with RK4 at 1 ms.
+- Motors: thrust and current from the motor's table, read at the battery's present
+  (sagging) voltage, with a first-order spin-up delay.
+- Prop wash over the wing: in hover the wing turns the slipstream downward, but can
+  never produce more force than the thrust. It is assumed to deliver 90% of it
+  (`wing_lift_factor`, an ESTIMATE). In forward flight the wing lifts normally.
+- Control surfaces: force proportional to deflection and to the dynamic pressure they
+  see (prop wash plus airspeed).
+- Ground: spring-damper contact points with friction.
+
+Frame conventions are in the docstring of `physics/__init__.py`.
+
+### Known limitations
+
+- Quasi-steady aerodynamics; a simple slipstream model; no ground effect.
+- The 0.9 wing lift factor in hover is an assumption, not a measurement.
+- Motor time limits (thermal) are flagged, not enforced.
