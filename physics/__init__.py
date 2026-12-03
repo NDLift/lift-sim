@@ -20,3 +20,7 @@ Spin: propeller rotation as seen from the side the thrust points towards. A "ccw
     turns with angular velocity along +thrust_direction, so its reaction torque on the
     body is -k*T*thrust_direction ("cw" gives +k*T*thrust_direction).
 """
+
+from physics.sim import SimOutput, Simulator
+
+__all__ = ["SimOutput", "Simulator"]
