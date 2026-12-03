@@ -142,6 +142,19 @@ Context that is not obvious from the code. Add to it in every PR.
 - Status: SITL connects, EKF aligns and uses GPS on the reference quad fixture. A full
   armed flight has not been verified yet.
 
+### Scenarios (`scenarios/`)
+
+- `scenarios/common.py`: `run()` starts the bridge in-process plus
+  `sim_vehicle.py --no-mavproxy -w`, connects pymavlink on `tcp:127.0.0.1:5760` and
+  times everything in *sim* time. Thresholds are test criteria at the top of each file.
+- `tests/fixtures/aircraft/sitl-quadx.yaml` is a reference quad X that stock ArduPlane
+  quadplane code can fly: use it to separate bridge bugs from v1 tuning problems.
+- Status: not yet verified end to end. The last run of `takeoff_hover` on the reference
+  quad got EKF/GPS healthy and then failed pre-arm on `Q_ASSIST_SPEED` (now set to -1
+  in the fixture, not yet re-run). v1-tandem has no frame class or gains yet
+  (`params/v1-tandem-tuning.parm`), so its scenarios are expected to fail until the
+  software team configures it.
+
 ### Repo state
 
 - Work is landing as a stack of small PRs: config -> physics + summary CLI -> SITL

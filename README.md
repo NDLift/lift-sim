@@ -127,6 +127,28 @@ yaml), starts the bridge and then `sim_vehicle.py -v ArduPlane -f JSON` with
 The tuning file belongs to the software team; for v1 it is still empty (no frame class
 or gains chosen yet), so v1 will not fly well until it is filled in.
 
+## Flight scenarios
+
+Automated test flights through SITL, driven over MAVLink with `pymavlink`:
+
+| Scenario | What it checks |
+| --- | --- |
+| `takeoff_hover` | Climb to 10 m at full payload and hold altitude, attitude and position |
+| `payload_release` | Drop the payload in hover (gripper servo) and re-stabilise |
+| `crosswind` | Wind steps while holding position |
+| `motor_saturation` | How close the motors get to full throttle, and whether attitude holds |
+| `battery_sag` | Long hover: the sim's battery voltage matches what ArduPilot reports |
+
+```bash
+python -m scenarios.takeoff_hover aircraft/v1-tandem.yaml [--speedup 5]
+python -m scenarios.takeoff_hover tests/fixtures/aircraft/sitl-quadx.yaml   # reference quad
+```
+
+Each run prints PASS/FAIL per check, exits 1 on failure and writes a CSV to `logs/`.
+`sim_vehicle.py` needs ArduPilot's Python tools (MAVProxy, pexpect, empy) on `PATH`.
+Pass/fail thresholds sit at the top of each scenario file. If a scenario fails, report
+the numbers; don't loosen the thresholds or the physics to make it pass.
+
 ## Physics model (short version)
 
 - 6 degrees of freedom: position and attitude, integrated with RK4 at 1 ms.
