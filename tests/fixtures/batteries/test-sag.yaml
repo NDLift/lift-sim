@@ -1,0 +1,8 @@
+name: test-sag
+source: synthetic
+cells_in_series: 5
+capacity_Ah: 1.0
+internal_resistance_ohm: 0.1
+mass_kg: 0.5
+state_of_charge_frac: [0.0, 1.0]
+cell_voltage_V: [3.0, 4.0]

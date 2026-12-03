@@ -1,0 +1,14 @@
+# Generic 12S LiPo pack, placeholder until Electrical picks the v1 battery.
+
+name: placeholder-12s
+description: Generic 12S 8000 mAh LiPo (placeholder)
+source: ESTIMATE - replace with measured (datasheet + discharge test)
+
+cells_in_series: 12
+capacity_mAh: 8000               # ESTIMATE - replace with measured (datasheet)
+internal_resistance_mohm: 18     # ESTIMATE - replace with measured (whole pack, DC IR test)
+mass_kg: 2.0                     # ESTIMATE - replace with measured (scale); already inside aircraft empty mass
+
+# Open-circuit voltage per cell vs state of charge (generic LiPo curve).
+state_of_charge_frac: [0.0, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]     # ESTIMATE - replace with measured
+cell_voltage_V:       [3.30, 3.50, 3.60, 3.70, 3.75, 3.79, 3.83, 3.87, 3.92, 3.98, 4.06, 4.20]  # ESTIMATE - replace with measured

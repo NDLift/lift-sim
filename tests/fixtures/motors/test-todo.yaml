@@ -1,0 +1,11 @@
+name: test-todo
+mass_kg: TODO
+prop_diameter_m: 0.25
+reaction_torque_Nm_per_N: 0.02
+spinup_time_constant_s: 0.02
+tables:
+  - voltage_V: 20.0
+    source: TODO
+    throttle_frac: [0.0, 1.0]
+    thrust_N: [0.0, TODO]
+    current_A: [0.0, 20.0]

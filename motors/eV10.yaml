@@ -1,0 +1,26 @@
+# CR Flight eV10 - TEMPLATE. The datasheet is not in hand yet: every value is TODO.
+# Do not guess these numbers. Fill each one from the datasheet or a thrust-stand test and
+# write the source next to it, e.g.   mass_kg: 1.23   # datasheet rev B, p.2
+# The loader refuses any aircraft that references this file while a TODO remains.
+# Units: change the suffix to match the datasheet (thrust_g, thrust_kgf, thrust_lbf, mass_g ...).
+
+name: eV10
+description: CR Flight eV10 (propeller TBD)
+
+mass_kg: TODO                     # source: datasheet
+prop_diameter_in: TODO            # source: propeller choice
+reaction_torque_Nm_per_N: TODO    # source: datasheet torque column / torque cell test
+spinup_time_constant_s: TODO      # source: step-response test
+
+tables:
+  - voltage_V: TODO               # source: datasheet
+    source: TODO
+    throttle_frac: [TODO, TODO]   # add one entry per datasheet row
+    thrust_kgf: [TODO, TODO]
+    current_A: [TODO, TODO]
+    power_W: [TODO, TODO]
+
+time_limits:
+  - thrust_kgf: TODO
+    max_duration_s: TODO
+    source: TODO
