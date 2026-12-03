@@ -102,3 +102,6 @@ def test_cli_rejects_aircraft_using_todo_motor(
 def test_v1_params_generate() -> None:
     p = generate_params(load_aircraft(REPO / "aircraft" / "v1-tandem.yaml"))
     assert p["Q_ENABLE"] == 1
+    # v1 releases payload with an ArduPilot gripper servo (function 28) on channel 9.
+    assert p["SERVO9_FUNCTION"] == 28
+    assert (p["GRIP_ENABLE"], p["GRIP_GRAB"], p["GRIP_RELEASE"]) == (1, 1000, 2000)

@@ -126,6 +126,22 @@ Context that is not obvious from the code. Add to it in every PR.
 - Colours, sizes and update rate in `meshcat_view.py` are display choices, not aircraft
   data, so they may live in code.
 
+### SITL bridge (`sitl_bridge.py`, `scripts/run_sitl.sh`, `params/`)
+
+- Protocol (from `libraries/SITL/examples/JSON/` and `SIM_JSON.cpp`): servo packet
+  `<HHI16H>` magic 18458 or `<HHI32H>` magic 29569; reply `\n{json}\n` to the sender.
+  A frame_count that goes backwards means SITL restarted: reset the sim. A repeated
+  frame gets a reply without stepping. The JSON backend ignores wind, so we don't send it.
+- `sim_vehicle.py -f JSON` has no ArduPlane frame entry and loads no default params, so
+  `params/sitl-common.parm` repeats the SITL essentials from `models/plane.parm`.
+- `--add-param-file` values are *defaults*: they only apply after wiping EEPROM (`-w`),
+  which is why `run_sitl.sh` wipes unless `KEEP_EEPROM=1`. `--speedup` must be an int.
+- Arming needs `Q_ASSIST_SPEED` set (not 0) on non-tailsitters.
+- Output callbacks (CSV, viewer) run inside the bridge loop; an exception there is
+  counted in `callback_errors` and never stops stepping.
+- Status: SITL connects, EKF aligns and uses GPS on the reference quad fixture. A full
+  armed flight has not been verified yet.
+
 ### Repo state
 
 - Work is landing as a stack of small PRs: config -> physics + summary CLI -> SITL

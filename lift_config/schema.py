@@ -344,6 +344,12 @@ class PayloadRelease(QuantityModel):
     pwm_max: float
     ap_function: int
 
+    @model_validator(mode="after")
+    def _range(self) -> PayloadRelease:
+        if not self.pwm_min < self.release_above < self.pwm_max:
+            raise ValueError("need pwm_min < release_above < pwm_max")
+        return self
+
 
 class VisualBox(QuantityModel):
     unit_fields: ClassVar[u.UnitTable] = {"position": u.LENGTH, "size": u.LENGTH}
